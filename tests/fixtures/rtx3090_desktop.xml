@@ -1,0 +1,131 @@
+<?xml version="1.0" ?>
+<!DOCTYPE nvidia_smi_log SYSTEM "nvsmi_device_v12.dtd">
+<!-- Synthetic fixture written for gpuhealth tests (Windows-style workstation). Serials and UUIDs are fake. -->
+<nvidia_smi_log>
+	<timestamp>Tue Dec  1 10:15:00 2026</timestamp>
+	<driver_version>546.33</driver_version>
+	<cuda_version>12.3</cuda_version>
+	<attached_gpus>1</attached_gpus>
+	<gpu id="00000000:01:00.0">
+		<product_name>NVIDIA GeForce RTX 3090</product_name>
+		<product_brand>GeForce</product_brand>
+		<product_architecture>Ampere</product_architecture>
+		<display_mode>Enabled</display_mode>
+		<display_active>Enabled</display_active>
+		<persistence_mode>N/A</persistence_mode>
+		<addressing_mode>N/A</addressing_mode>
+		<mig_mode>
+			<current_mig>N/A</current_mig>
+			<pending_mig>N/A</pending_mig>
+		</mig_mode>
+		<mig_devices>
+			None
+		</mig_devices>
+		<accounting_mode>Disabled</accounting_mode>
+		<driver_model>
+			<current_dm>WDDM</current_dm>
+			<pending_dm>WDDM</pending_dm>
+		</driver_model>
+		<serial>N/A</serial>
+		<uuid>GPU-00000000-0000-0000-0000-000000003090</uuid>
+		<minor_number>N/A</minor_number>
+		<vbios_version>94.02.00.00.01</vbios_version>
+		<pci>
+			<pci_bus>01</pci_bus>
+			<pci_device>00</pci_device>
+			<pci_domain>0000</pci_domain>
+			<pci_device_id>220410DE</pci_device_id>
+			<pci_bus_id>00000000:01:00.0</pci_bus_id>
+			<pci_gpu_link_info>
+				<pcie_gen>
+					<max_link_gen>4</max_link_gen>
+					<current_link_gen>1</current_link_gen>
+					<device_current_link_gen>1</device_current_link_gen>
+					<max_device_link_gen>4</max_device_link_gen>
+					<max_host_link_gen>4</max_host_link_gen>
+				</pcie_gen>
+				<link_widths>
+					<max_link_width>16x</max_link_width>
+					<current_link_width>16x</current_link_width>
+				</link_widths>
+			</pci_gpu_link_info>
+		</pci>
+		<fan_speed>[Unknown Error]</fan_speed>
+		<performance_state>P8</performance_state>
+		<clocks_event_reasons>
+			<clocks_event_reason_gpu_idle>Active</clocks_event_reason_gpu_idle>
+			<clocks_event_reason_applications_clocks_setting>Not Active</clocks_event_reason_applications_clocks_setting>
+			<clocks_event_reason_sw_power_cap>Not Active</clocks_event_reason_sw_power_cap>
+			<clocks_event_reason_hw_slowdown>Not Active</clocks_event_reason_hw_slowdown>
+			<clocks_event_reason_hw_thermal_slowdown>Not Active</clocks_event_reason_hw_thermal_slowdown>
+			<clocks_event_reason_hw_power_brake_slowdown>Not Active</clocks_event_reason_hw_power_brake_slowdown>
+			<clocks_event_reason_sync_boost>Not Active</clocks_event_reason_sync_boost>
+			<clocks_event_reason_sw_thermal_slowdown>Not Active</clocks_event_reason_sw_thermal_slowdown>
+			<clocks_event_reason_display_clocks_setting>Not Active</clocks_event_reason_display_clocks_setting>
+		</clocks_event_reasons>
+		<fb_memory_usage>
+			<total>24576 MiB</total>
+			<reserved>328 MiB</reserved>
+			<used>1203 MiB</used>
+			<free>23044 MiB</free>
+		</fb_memory_usage>
+		<ecc_mode>
+			<current_ecc>N/A</current_ecc>
+			<pending_ecc>N/A</pending_ecc>
+		</ecc_mode>
+		<ecc_errors>
+			<volatile>
+				<sram_correctable>N/A</sram_correctable>
+				<sram_uncorrectable>N/A</sram_uncorrectable>
+				<dram_correctable>N/A</dram_correctable>
+				<dram_uncorrectable>N/A</dram_uncorrectable>
+			</volatile>
+			<aggregate>
+				<sram_correctable>N/A</sram_correctable>
+				<sram_uncorrectable>N/A</sram_uncorrectable>
+				<dram_correctable>N/A</dram_correctable>
+				<dram_uncorrectable>N/A</dram_uncorrectable>
+			</aggregate>
+		</ecc_errors>
+		<retired_pages>
+			<multiple_single_bit_retirement>
+				<retired_count>N/A</retired_count>
+				<retired_pagelist>N/A</retired_pagelist>
+			</multiple_single_bit_retirement>
+			<double_bit_retirement>
+				<retired_count>N/A</retired_count>
+				<retired_pagelist>N/A</retired_pagelist>
+			</double_bit_retirement>
+			<pending_blacklist>N/A</pending_blacklist>
+			<pending_retirement>N/A</pending_retirement>
+		</retired_pages>
+		<remapped_rows>N/A</remapped_rows>
+		<temperature>
+			<gpu_temp>41 C</gpu_temp>
+			<gpu_temp_max_threshold>98 C</gpu_temp_max_threshold>
+			<gpu_temp_slow_threshold>95 C</gpu_temp_slow_threshold>
+			<gpu_temp_max_gpu_threshold>93 C</gpu_temp_max_gpu_threshold>
+			<gpu_target_temperature>83 C</gpu_target_temperature>
+			<memory_temp>N/A</memory_temp>
+			<gpu_temp_max_mem_threshold>N/A</gpu_temp_max_mem_threshold>
+		</temperature>
+		<gpu_power_readings>
+			<power_state>P8</power_state>
+			<power_draw>21.30 W</power_draw>
+			<current_power_limit>350.00 W</current_power_limit>
+			<requested_power_limit>350.00 W</requested_power_limit>
+			<default_power_limit>350.00 W</default_power_limit>
+			<min_power_limit>100.00 W</min_power_limit>
+			<max_power_limit>400.00 W</max_power_limit>
+		</gpu_power_readings>
+		<processes>
+			<process_info>
+				<pid>1234</pid>
+				<type>C+G</type>
+				<process_name>C:\Windows\explorer.exe</process_name>
+				<used_memory>N/A</used_memory>
+			</process_info>
+		</processes>
+	</gpu>
+
+</nvidia_smi_log>
