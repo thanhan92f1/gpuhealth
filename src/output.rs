@@ -163,7 +163,13 @@ pub fn nagios(r: &Report, cfg: &Config) -> String {
         perf.join(" ")
     );
     for f in &r.findings {
-        let _ = writeln!(out, "[{}] {} {}", f.severity.label(), f.check, short_message(f));
+        let _ = writeln!(
+            out,
+            "[{}] {} {}",
+            f.severity.label(),
+            f.check,
+            short_message(f)
+        );
     }
     out
 }
@@ -275,9 +281,12 @@ pub fn prometheus(r: &Report) -> String {
         .collect();
     p.family("gpuhealth_gpu_info", "GPU identity.", info);
 
-    p.per_gpu(gpus, "gpuhealth_gpu_temperature_celsius", "GPU core temperature.", |g| {
-        g.temperature_c
-    });
+    p.per_gpu(
+        gpus,
+        "gpuhealth_gpu_temperature_celsius",
+        "GPU core temperature.",
+        |g| g.temperature_c,
+    );
     p.per_gpu(
         gpus,
         "gpuhealth_gpu_temperature_slowdown_celsius",
@@ -299,9 +308,12 @@ pub fn prometheus(r: &Report) -> String {
     p.per_gpu(gpus, "gpuhealth_gpu_power_draw_watts", "Power draw.", |g| {
         g.power_draw_w
     });
-    p.per_gpu(gpus, "gpuhealth_gpu_power_limit_watts", "Enforced power limit.", |g| {
-        g.power_limit_w
-    });
+    p.per_gpu(
+        gpus,
+        "gpuhealth_gpu_power_limit_watts",
+        "Enforced power limit.",
+        |g| g.power_limit_w,
+    );
     p.per_gpu(gpus, "gpuhealth_gpu_fan_speed_percent", "Fan speed.", |g| {
         g.fan_speed_pct
     });
@@ -350,14 +362,22 @@ pub fn prometheus(r: &Report) -> String {
         "Correctable ECC errors (volatile: since driver load, aggregate: lifetime).",
         ecc_corr,
     );
-    p.family("gpuhealth_gpu_retired_pages", "Retired memory pages.", retired);
+    p.family(
+        "gpuhealth_gpu_retired_pages",
+        "Retired memory pages.",
+        retired,
+    );
     p.per_gpu(
         gpus,
         "gpuhealth_gpu_retired_pages_pending",
         "1 if page retirement is pending a reset.",
         |g| g.retired_pages_pending.map(flag),
     );
-    p.family("gpuhealth_gpu_remapped_rows", "Remapped memory rows.", remapped);
+    p.family(
+        "gpuhealth_gpu_remapped_rows",
+        "Remapped memory rows.",
+        remapped,
+    );
     p.per_gpu(
         gpus,
         "gpuhealth_gpu_remapped_rows_pending",
@@ -370,8 +390,16 @@ pub fn prometheus(r: &Report) -> String {
         "1 if row remapping failed.",
         |g| g.remapped_rows_failure.map(flag),
     );
-    p.family("gpuhealth_gpu_pcie_link_gen", "PCIe link generation.", link_gen);
-    p.family("gpuhealth_gpu_pcie_link_width", "PCIe link width (lanes).", link_width);
+    p.family(
+        "gpuhealth_gpu_pcie_link_gen",
+        "PCIe link generation.",
+        link_gen,
+    );
+    p.family(
+        "gpuhealth_gpu_pcie_link_width",
+        "PCIe link width (lanes).",
+        link_width,
+    );
     p.family(
         "gpuhealth_gpu_clock_event_reason_active",
         "1 if the clock event (throttle) reason is active.",
@@ -391,7 +419,11 @@ pub fn prometheus(r: &Report) -> String {
             (labels(&[("severity", name.as_str())]), r.count(*s) as f64)
         })
         .collect();
-    p.family("gpuhealth_findings", "Number of findings by severity.", counts);
+    p.family(
+        "gpuhealth_findings",
+        "Number of findings by severity.",
+        counts,
+    );
 
     // One series per (check, gpu): the most severe finding wins.
     let mut per_check: BTreeMap<(&str, String), Severity> = BTreeMap::new();
@@ -453,7 +485,10 @@ mod tests {
     fn label_escaping() {
         assert_eq!(escape_label(r#"a"b\c"#), r#"a\"b\\c"#);
         assert_eq!(labels(&[]), "");
-        assert_eq!(labels(&[("a", "1"), ("b", "x\ny")]), "{a=\"1\",b=\"x\\ny\"}");
+        assert_eq!(
+            labels(&[("a", "1"), ("b", "x\ny")]),
+            "{a=\"1\",b=\"x\\ny\"}"
+        );
     }
 
     #[test]

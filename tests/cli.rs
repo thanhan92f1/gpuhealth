@@ -70,7 +70,12 @@ fn fallen_off_bus_text_is_critical() {
 
 #[test]
 fn missing_nvidia_smi_is_unknown() {
-    let o = gpuhealth(&["--nvidia-smi", "/nonexistent/nvidia-smi-for-test", "-f", "nagios"]);
+    let o = gpuhealth(&[
+        "--nvidia-smi",
+        "/nonexistent/nvidia-smi-for-test",
+        "-f",
+        "nagios",
+    ]);
     assert_eq!(o.status.code(), Some(3));
     assert!(stdout(&o).starts_with("GPUHEALTH UNKNOWN - "));
 }

@@ -119,7 +119,10 @@ fn run_smi(bin: &str) -> Result<(String, Option<String>), String> {
     if !stdout.trim_start().starts_with('<') {
         detail = one_line(&format!("{stderr}\n{stdout}"), 400);
     }
-    Ok((stdout, Some(format!("{bin} -q -x failed ({}): {detail}", out.status))))
+    Ok((
+        stdout,
+        Some(format!("{bin} -q -x failed ({}): {detail}", out.status)),
+    ))
 }
 
 /// Collect and parse nvidia-smi data. Problems become findings.
@@ -161,12 +164,24 @@ fn acquire(cli: &Cli) -> (Option<smi::SmiLog>, Vec<Finding>) {
 
 fn run_journal(since: &str) -> Result<String, String> {
     let out = Command::new("journalctl")
-        .args(["-k", "-q", "--no-pager", "-o", "short-iso", "--since", since])
+        .args([
+            "-k",
+            "-q",
+            "--no-pager",
+            "-o",
+            "short-iso",
+            "--since",
+            since,
+        ])
         .output()
         .map_err(|e| format!("cannot run journalctl: {e}"))?;
     if !out.status.success() {
         let stderr = String::from_utf8_lossy(&out.stderr);
-        return Err(format!("journalctl failed ({}): {}", out.status, one_line(&stderr, 300)));
+        return Err(format!(
+            "journalctl failed ({}): {}",
+            out.status,
+            one_line(&stderr, 300)
+        ));
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }

@@ -121,7 +121,11 @@ pub fn summarize(index: usize, g: &Gpu) -> GpuSummary {
     let reset = g.gpu_reset_status.as_ref();
 
     let mut reasons = BTreeMap::new();
-    if let Some(r) = g.clocks_event_reasons.as_ref().or(g.clocks_throttle_reasons.as_ref()) {
+    if let Some(r) = g
+        .clocks_event_reasons
+        .as_ref()
+        .or(g.clocks_throttle_reasons.as_ref())
+    {
         let pairs: [(&'static str, &Option<String>); 9] = [
             ("gpu_idle", &r.clocks_event_reason_gpu_idle),
             (
@@ -130,13 +134,19 @@ pub fn summarize(index: usize, g: &Gpu) -> GpuSummary {
             ),
             ("sw_power_cap", &r.clocks_event_reason_sw_power_cap),
             ("hw_slowdown", &r.clocks_event_reason_hw_slowdown),
-            ("hw_thermal_slowdown", &r.clocks_event_reason_hw_thermal_slowdown),
+            (
+                "hw_thermal_slowdown",
+                &r.clocks_event_reason_hw_thermal_slowdown,
+            ),
             (
                 "hw_power_brake_slowdown",
                 &r.clocks_event_reason_hw_power_brake_slowdown,
             ),
             ("sync_boost", &r.clocks_event_reason_sync_boost),
-            ("sw_thermal_slowdown", &r.clocks_event_reason_sw_thermal_slowdown),
+            (
+                "sw_thermal_slowdown",
+                &r.clocks_event_reason_sw_thermal_slowdown,
+            ),
             (
                 "display_clocks_setting",
                 &r.clocks_event_reason_display_clocks_setting,

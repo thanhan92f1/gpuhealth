@@ -317,7 +317,10 @@ pub fn check_gpu(g: &GpuSummary, cfg: &Config, out: &mut Vec<Finding>) {
             add(
                 &RETIRED_COUNT,
                 Critical,
-                format!("{detail}, at or above the limit of {}", cfg.max_retired_pages),
+                format!(
+                    "{detail}, at or above the limit of {}",
+                    cfg.max_retired_pages
+                ),
             );
         } else if dbe > 0 {
             add(&RETIRED_COUNT, Warning, detail);
@@ -389,7 +392,10 @@ pub fn check_gpu(g: &GpuSummary, cfg: &Config, out: &mut Vec<Finding>) {
             add(
                 &TEMP_MEMORY,
                 Warning,
-                format!("memory at {t} C, within {} C of the maximum of {mx} C", cfg.temp_margin),
+                format!(
+                    "memory at {t} C, within {} C of the maximum of {mx} C",
+                    cfg.temp_margin
+                ),
             );
         }
     }
@@ -453,11 +459,19 @@ pub fn check_gpu(g: &GpuSummary, cfg: &Config, out: &mut Vec<Finding>) {
     }
 
     if g.fan_error {
-        add(&FAN, Critical, "fan speed sensor reports an error".to_string());
+        add(
+            &FAN,
+            Critical,
+            "fan speed sensor reports an error".to_string(),
+        );
     }
 
     if g.persistence_mode == Some(false) {
-        add(&PERSISTENCE, Info, "persistence mode is disabled".to_string());
+        add(
+            &PERSISTENCE,
+            Info,
+            "persistence mode is disabled".to_string(),
+        );
     }
 
     // MIG
@@ -478,12 +492,24 @@ pub fn check_gpu(g: &GpuSummary, cfg: &Config, out: &mut Vec<Finding>) {
 
     // Reset / recovery
     if g.reset_required == Some(true) {
-        add(&RESET, Critical, "driver reports that a GPU reset is required".to_string());
+        add(
+            &RESET,
+            Critical,
+            "driver reports that a GPU reset is required".to_string(),
+        );
     } else if g.drain_and_reset_recommended == Some(true) {
-        add(&RESET, Warning, "driver recommends draining and resetting the GPU".to_string());
+        add(
+            &RESET,
+            Warning,
+            "driver recommends draining and resetting the GPU".to_string(),
+        );
     }
     if let Some(action) = g.recovery_action.as_deref().filter(|a| *a != "None") {
-        add(&RESET, Critical, format!("driver requests recovery action: {action}"));
+        add(
+            &RESET,
+            Critical,
+            format!("driver requests recovery action: {action}"),
+        );
     }
 }
 
@@ -716,16 +742,21 @@ mod tests {
     fn throttle_reasons() {
         let mut g = gpu();
         g.clock_event_reasons.insert("gpu_idle", true);
-        g.clock_event_reasons.insert("applications_clocks_setting", true);
+        g.clock_event_reasons
+            .insert("applications_clocks_setting", true);
         assert!(only(&run(&g), "GH040").is_empty());
         g.clock_event_reasons.insert("sw_power_cap", true);
         assert_eq!(only(&run(&g), "GH040"), vec![Severity::Info]);
-        g.clock_event_reasons.insert("hw_power_brake_slowdown", true);
+        g.clock_event_reasons
+            .insert("hw_power_brake_slowdown", true);
         g.clock_event_reasons.insert("hw_slowdown", true);
         let f = run(&g);
         assert_eq!(only(&f, "GH040"), vec![Severity::Warning, Severity::Info]);
         let warn = f.iter().find(|f| f.severity == Severity::Warning).unwrap();
-        assert_eq!(warn.message, "clocks reduced by: HW slowdown, HW power brake slowdown");
+        assert_eq!(
+            warn.message,
+            "clocks reduced by: HW slowdown, HW power brake slowdown"
+        );
     }
 
     #[test]
@@ -749,7 +780,10 @@ mod tests {
         g.pcie_gen_max = Some(4);
         assert_eq!(only(&run(&g), "GH060"), vec![Severity::Warning]);
         g.pstate = Some("P8".to_string());
-        assert!(only(&run(&g), "GH060").is_empty(), "idle link downshift is normal");
+        assert!(
+            only(&run(&g), "GH060").is_empty(),
+            "idle link downshift is normal"
+        );
     }
 
     #[test]
@@ -775,7 +809,10 @@ mod tests {
         g.recovery_action = Some("Drain and Reset".to_string());
         let f = run(&g);
         assert_eq!(only(&f, "GH090"), vec![Severity::Info]);
-        assert_eq!(only(&f, "GH100"), vec![Severity::Critical, Severity::Critical]);
+        assert_eq!(
+            only(&f, "GH100"),
+            vec![Severity::Critical, Severity::Critical]
+        );
     }
 
     #[test]
@@ -823,15 +860,24 @@ mod tests {
         let mut out = Vec::new();
         check_xids(&gpus, &events, &mut out);
         assert_eq!(out.len(), 3);
-        let x13 = out.iter().find(|f| f.message.starts_with("Xid 13 ")).unwrap();
+        let x13 = out
+            .iter()
+            .find(|f| f.message.starts_with("Xid 13 "))
+            .unwrap();
         assert_eq!(x13.gpu, Some(0));
         assert_eq!(x13.severity, Severity::Warning);
         assert!(x13.message.contains("2 time(s)"));
         assert!(x13.message.ends_with("last: second"));
-        let x79 = out.iter().find(|f| f.message.starts_with("Xid 79 ")).unwrap();
+        let x79 = out
+            .iter()
+            .find(|f| f.message.starts_with("Xid 79 "))
+            .unwrap();
         assert_eq!(x79.gpu, None);
         assert_eq!(x79.severity, Severity::Critical);
-        let x999 = out.iter().find(|f| f.message.starts_with("Xid 999 ")).unwrap();
+        let x999 = out
+            .iter()
+            .find(|f| f.message.starts_with("Xid 999 "))
+            .unwrap();
         assert_eq!(x999.severity, Severity::Warning);
     }
 

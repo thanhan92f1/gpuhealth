@@ -14,8 +14,8 @@ const NOT_SMI: &str = "input does not look like `nvidia-smi -q -x` output \
 
 /// Parse the XML printed by `nvidia-smi -q -x`.
 pub fn parse(xml: &str) -> Result<SmiLog, String> {
-    let log: SmiLog = quick_xml::de::from_str(xml)
-        .map_err(|e| format!("cannot parse nvidia-smi XML: {e}"))?;
+    let log: SmiLog =
+        quick_xml::de::from_str(xml).map_err(|e| format!("cannot parse nvidia-smi XML: {e}"))?;
     if log.driver_version.is_none() && log.attached_gpus.is_none() && log.gpus.is_empty() {
         return Err(NOT_SMI.to_string());
     }

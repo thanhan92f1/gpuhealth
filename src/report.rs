@@ -140,7 +140,12 @@ mod tests {
     #[test]
     fn failure_only_report() {
         let cfg = Config::default();
-        let r = build(None, vec![smi_failure("nvidia-smi not found")], vec![], &cfg);
+        let r = build(
+            None,
+            vec![smi_failure("nvidia-smi not found")],
+            vec![],
+            &cfg,
+        );
         assert_eq!(r.status, Severity::Unknown);
         assert!(!r.source_ok);
         assert!(r.gpus.is_empty());
