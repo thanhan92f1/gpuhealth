@@ -154,7 +154,8 @@ pub const XID: CheckDef = CheckDef {
     id: "GH120",
     title: "Xid error in kernel log",
     explanation: "The NVIDIA kernel driver logged an Xid error. Severity and action come from \
-                  NVIDIA's Xid documentation (https://docs.nvidia.com/deploy/xid-errors/).",
+                  NVIDIA's Xid catalog \
+                  (https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html).",
 };
 
 /// Every check, in identifier order.
@@ -599,7 +600,11 @@ pub fn check_xids(gpus: &[GpuSummary], events: &[XidEvent], out: &mut Vec<Findin
         let name = info.map_or("not in gpuhealth's table", |i| i.name);
         let mut msg = format!("Xid {code} ({name}) logged {n} time(s) for PCI {pci}");
         if let Some(i) = info {
-            let _ = write!(msg, "; {}", i.action);
+            let _ = write!(
+                msg,
+                "; NVIDIA action {}: {}",
+                i.catalog_action, i.action
+            );
         }
         if !detail.is_empty() {
             let short: String = detail.chars().take(160).collect();

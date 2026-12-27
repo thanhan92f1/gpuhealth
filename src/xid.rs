@@ -2,8 +2,14 @@
 //!
 //! The NVIDIA driver logs GPU errors as
 //! `NVRM: Xid (PCI:0000:3b:00): 79, pid=..., name=..., <description>`.
-//! Meanings and recommended actions below are summarised from NVIDIA's
-//! public Xid documentation: <https://docs.nvidia.com/deploy/xid-errors/>.
+//! Names, catalog actions and explanations below were checked on 2026-12-28
+//! against NVIDIA's public Xid catalog
+//! (<https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html>,
+//! page dated 2026-12-22). gpuhealth's severity is its own mapping of the
+//! catalog action: RESET_GPU / CONTACT_SUPPORT and the DBE / NVLink
+//! workflows are critical, application-level actions are warnings and
+//! IGNORE-type events are informational (except Xid 92, kept as a warning
+//! because NVIDIA's investigatory action for it is to contact support).
 
 use crate::severity::Severity;
 use serde::Serialize;
@@ -27,6 +33,10 @@ pub struct XidInfo {
     pub code: u32,
     pub name: &'static str,
     pub severity: Severity,
+    /// "In-operation" action key from NVIDIA's Xid catalog
+    /// (for example `RESET_GPU`, `RESTART_APP`, `CONTACT_SUPPORT`).
+    pub catalog_action: &'static str,
+    /// Short explanation of the cause and what to do.
     pub action: &'static str,
 }
 
@@ -36,98 +46,203 @@ pub const XID_TABLE: &[XidInfo] = &[
         code: 13,
         name: "Graphics Engine Exception",
         severity: Severity::Warning,
-        action: "usually an application fault (e.g. out-of-range access); if it repeats across \
-                 different workloads, run GPU diagnostics",
+        catalog_action: "RESTART_APP",
+        action: "logged for general user application faults; restart the application, and run \
+                 diagnostics if it repeats across workloads",
     },
     XidInfo {
         code: 31,
         name: "GPU memory page fault",
         severity: Severity::Warning,
-        action: "usually an illegal memory access by the application; investigate the workload",
+        catalog_action: "RESTART_APP",
+        action: "MMU fault such as an illegal address access, usually by the application; restart \
+                 the application",
     },
     XidInfo {
         code: 43,
         name: "GPU stopped processing",
-        severity: Severity::Warning,
-        action: "the application hit a software-induced fault; the GPU remains healthy",
+        severity: Severity::Info,
+        catalog_action: "IGNORE",
+        action: "a user application hit a software-induced fault and had to terminate; no action \
+                 needed for the GPU",
     },
     XidInfo {
         code: 45,
         name: "Preemptive cleanup, due to previous errors",
         severity: Severity::Info,
-        action: "follows other Xids or a killed process; look at the preceding errors",
+        catalog_action: "WORKFLOW_XID_45",
+        action: "the driver tore down an aborted application; look at the Xids logged just before \
+                 it",
     },
     XidInfo {
         code: 48,
         name: "Double Bit ECC Error",
         severity: Severity::Critical,
-        action: "uncorrectable memory error; reset the GPU, and if it recurs treat as hardware",
+        catalog_action: "WORKFLOW_XID_DBE",
+        action: "uncorrectable error on the GPU; follow the DBE workflow (reset the GPU, treat \
+                 repeats as hardware)",
     },
     XidInfo {
         code: 61,
-        name: "Internal micro-controller breakpoint/warning",
+        name: "Internal micro-controller breakpoint (PMU_BREAKPOINT)",
         severity: Severity::Warning,
-        action: "reset the GPU if workloads are affected; report repeated events to NVIDIA",
+        catalog_action: "UNEXPECTED_ERR_REPORT_ISSUE",
+        action: "listed as unused in the current catalog; unexpected on current products, report \
+                 it to NVIDIA",
     },
     XidInfo {
         code: 62,
         name: "Internal micro-controller halt",
         severity: Severity::Critical,
-        action: "reset the GPU; persistent occurrences indicate hardware or driver failure",
+        catalog_action: "RESET_GPU",
+        action: "reset the GPU; report the issue if it recurs",
     },
     XidInfo {
         code: 63,
-        name: "ECC page retirement or row remapping recording event",
+        name: "GPU memory remapping event",
         severity: Severity::Warning,
-        action: "a page retirement / row remap was recorded; reset the GPU to apply it",
+        catalog_action: "RESET_GPU_DEFERRED",
+        action: "an ECC page retirement / row remap was recorded; reset the GPU once the current \
+                 workload completes",
     },
     XidInfo {
         code: 64,
-        name: "ECC page retirement or row remapper recording failure",
+        name: "GPU memory remapping failure",
         severity: Severity::Critical,
-        action: "the retirement could not be recorded; drain and reset, replace if it recurs",
+        catalog_action: "RESET_GPU",
+        action: "the remapping could not be recorded; reset the GPU and contact support",
     },
     XidInfo {
         code: 74,
-        name: "NVLink Error",
+        name: "NVLink error",
         severity: Severity::Critical,
-        action: "check NVLink/NVSwitch connections; reset the GPU, replace if persistent",
+        catalog_action: "WORKFLOW_NVLINK_ERR",
+        action: "problem with an NVLink connection to another GPU or NVSwitch; follow the NVLink \
+                 workflow",
     },
     XidInfo {
         code: 79,
         name: "GPU has fallen off the bus",
         severity: Severity::Critical,
-        action: "the GPU is unreachable; reboot the node and check power, cooling and seating",
+        catalog_action: "CONTACT_SUPPORT",
+        action: "the driver cannot reach the GPU over PCI Express; restart the node and contact \
+                 support",
     },
     XidInfo {
         code: 92,
         name: "High single-bit ECC error rate",
         severity: Severity::Warning,
-        action: "watch retired pages / remapped rows; plan a reset and diagnostics",
+        catalog_action: "IGNORE",
+        action: "correctable, but too many; no immediate action, contact support / return the GPU \
+                 if it persists",
     },
     XidInfo {
         code: 94,
-        name: "Contained ECC error",
+        name: "Contained memory error",
         severity: Severity::Warning,
-        action: "only the affected application was terminated; reset the GPU when convenient",
+        catalog_action: "RESTART_APP",
+        action: "an uncorrectable memory error contained to one application; restart that \
+                 application",
     },
     XidInfo {
         code: 95,
-        name: "Uncontained ECC error",
+        name: "Uncontained memory error",
         severity: Severity::Critical,
-        action: "all applications on the GPU are affected; reset the GPU",
+        catalog_action: "RESET_GPU",
+        action: "an uncorrectable memory error affecting multiple applications; reset the GPU",
     },
     XidInfo {
         code: 119,
-        name: "GSP RPC timeout",
+        name: "GSP RPC Timeout",
         severity: Severity::Critical,
-        action: "the GPU System Processor stopped responding; reset the GPU or reboot",
+        catalog_action: "RESET_GPU",
+        action: "error in code running on the GPU System Processor; reset the GPU (three in a row \
+                 raise Xid 154)",
     },
     XidInfo {
         code: 120,
-        name: "GSP error",
+        name: "GSP Error",
         severity: Severity::Critical,
-        action: "the GPU System Processor reported an error; reset the GPU or reboot",
+        catalog_action: "RESET_GPU",
+        action: "error in code running on the GPU System Processor; reset the GPU",
+    },
+    XidInfo {
+        code: 140,
+        name: "ECC Unrecovered Error",
+        severity: Severity::Critical,
+        catalog_action: "RESET_GPU",
+        action: "reset the GPU, and if the problem persists contact the hardware vendor",
+    },
+    XidInfo {
+        code: 143,
+        name: "GPU Initialization Error",
+        severity: Severity::Critical,
+        catalog_action: "RESET_GPU",
+        action: "the GPU failed to initialise; reset it and contact support if it persists",
+    },
+    XidInfo {
+        code: 144,
+        name: "NVLINK: SAW Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 145,
+        name: "NVLINK: RLW Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 146,
+        name: "NVLINK: TLW Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 147,
+        name: "NVLINK: TREX Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 148,
+        name: "NVLINK: NVLPW_CTRL Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 149,
+        name: "NVLINK: NETIR Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 150,
+        name: "NVLINK: MSE Error",
+        severity: Severity::Critical,
+        catalog_action: "WORKFLOW_NVLINK5_ERR",
+        action: "NVLink 5 error; the required action (GPU reset or support) depends on NVIDIA's \
+                 Xid 144-150 decode table",
+    },
+    XidInfo {
+        code: 154,
+        name: "GPU Recovery Action Changed",
+        severity: Severity::Warning,
+        catalog_action: "XID_154",
+        action: "summarises the recovery action for the other Xids in the same burst; follow the \
+                 action in the message (it overrides them)",
     },
 ];
 
@@ -255,6 +370,9 @@ mod tests {
         }
         assert_eq!(lookup(79).unwrap().severity, Severity::Critical);
         assert_eq!(lookup(45).unwrap().severity, Severity::Info);
+        assert_eq!(lookup(43).unwrap().severity, Severity::Info);
+        assert_eq!(lookup(95).unwrap().catalog_action, "RESET_GPU");
+        assert_eq!(lookup(147).unwrap().name, "NVLINK: TREX Error");
         assert!(lookup(1).is_none());
     }
 }
