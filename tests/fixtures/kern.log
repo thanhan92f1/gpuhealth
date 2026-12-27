@@ -1,0 +1,9 @@
+Dec 01 03:12:40 gpu-node-01.example.com kernel: nvidia-nvlink: Nvlink Core is being initialized, major device number 234
+Dec 01 03:12:44 gpu-node-01.example.com kernel: NVRM: GPU at PCI:0000:3b:00: GPU-00000000-0000-0000-0000-00000000v100
+Dec 01 03:12:44 gpu-node-01.example.com kernel: NVRM: Xid (PCI:0000:3b:00): 13, pid=4242, name=python3, Graphics SM Warp Exception on (GPC 1, TPC 2, SM 0): Out Of Range Address
+Dec 01 03:12:45 gpu-node-01.example.com kernel: NVRM: Xid (PCI:0000:3b:00): 13, pid=4242, name=python3, Graphics Exception: ESR 0x50e730=0x10 0x50e734=0x0
+[ 9123.456789] NVRM: Xid (PCI:0000:3b:00): 48, pid='<unknown>', name=<unknown>, An uncorrectable double bit error (DBE) has been detected on GPU in the framebuffer at partition 6, subpartition 0.
+[ 9123.456901] NVRM: Xid (PCI:0000:3b:00): 63, pid='<unknown>', name=<unknown>, Dynamic Page Retirement: New page retired, reboot to activate (0x00000000001a2b3c).
+[12000.000001] NVRM: Xid (PCI:0000:af:00): 79, pid='<unknown>', name=<unknown>, GPU has fallen off the bus.
+[12000.000002] NVRM: GPU 0000:af:00.0: GPU has fallen off the bus.
+random unrelated line

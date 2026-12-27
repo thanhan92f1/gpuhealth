@@ -1,0 +1,22 @@
+[package]
+name = "gpuhealth"
+version = "0.1.0"
+edition = "2021"
+description = "NVIDIA GPU fleet health checker for hosts without DCGM: nvidia-smi XML and NVRM Xid checks with text, JSON, Nagios and Prometheus output"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/thanhan92f1/gpuhealth"
+readme = "README.md"
+keywords = ["nvidia", "gpu", "monitoring", "nagios", "prometheus"]
+categories = ["command-line-utilities", "hardware-support"]
+exclude = [".github/", "tests/fixtures/"]
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+quick-xml = { version = "0.37", features = ["serialize", "overlapped-lists"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
