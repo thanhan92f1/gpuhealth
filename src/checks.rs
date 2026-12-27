@@ -600,11 +600,7 @@ pub fn check_xids(gpus: &[GpuSummary], events: &[XidEvent], out: &mut Vec<Findin
         let name = info.map_or("not in gpuhealth's table", |i| i.name);
         let mut msg = format!("Xid {code} ({name}) logged {n} time(s) for PCI {pci}");
         if let Some(i) = info {
-            let _ = write!(
-                msg,
-                "; NVIDIA action {}: {}",
-                i.catalog_action, i.action
-            );
+            let _ = write!(msg, "; NVIDIA action {}: {}", i.catalog_action, i.action);
         }
         if !detail.is_empty() {
             let short: String = detail.chars().take(160).collect();
