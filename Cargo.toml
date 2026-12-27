@@ -1,6 +1,6 @@
 [package]
 name = "gpuhealth"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "NVIDIA GPU fleet health checker for hosts without DCGM: nvidia-smi XML and NVRM Xid checks with text, JSON, Nagios and Prometheus output"
 license = "MIT OR Apache-2.0"

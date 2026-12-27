@@ -163,35 +163,51 @@ Metrics (all gauges): `gpuhealth_up`, `gpuhealth_status`, `gpuhealth_gpus`,
 | GH090 | MIG mode change pending / MIG enabled | warning / info |
 | GH100 | Driver reports reset required, drain-and-reset recommended or a recovery action (R535+) | critical / warning |
 | GH110 | Driver and CUDA version (warning when older than `--min-driver`) | info / warning |
-| GH120 | Xid error in the kernel log, one finding per GPU and Xid code | from the table below |
+| GH120 | Xid error in the kernel log, one finding per GPU and Xid code | from the Xid table below |
 
 A lower PCIe generation at idle is not reported: GPUs legitimately downshift
 the link in low power states (P8 and similar).
 
 ### Xid codes
 
-Meanings and actions are summarised from NVIDIA's public
-[Xid error documentation](https://docs.nvidia.com/deploy/xid-errors/).
-Codes that are not in the table are reported as warnings.
+Names and actions were checked on 2026-12-28 against NVIDIA's public
+[Xid catalog](https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html)
+(page dated 2026-12-22). The "NVIDIA action" column is the catalog's
+in-operation action key; the severity is gpuhealth's mapping of it
+(reset / contact support / DBE and NVLink workflows are critical,
+application restarts are warnings, IGNORE-type events are info; Xid 92 stays
+a warning because the catalog's investigatory action is to contact support).
+Codes not in the table are reported as warnings. When Xid 154 appears, the
+recovery action in its message overrides the others, as the catalog says.
 
-| Xid | Meaning | Severity |
-| --- | --- | --- |
-| 13 | Graphics Engine Exception (usually an application fault) | warning |
-| 31 | GPU memory page fault (usually an illegal access by the application) | warning |
-| 43 | GPU stopped processing (software-induced fault; GPU stays healthy) | warning |
-| 45 | Preemptive cleanup, due to previous errors | info |
-| 48 | Double Bit ECC Error | critical |
-| 61 | Internal micro-controller breakpoint/warning | warning |
-| 62 | Internal micro-controller halt | critical |
-| 63 | ECC page retirement or row remapping recording event | warning |
-| 64 | ECC page retirement or row remapper recording failure | critical |
-| 74 | NVLink Error | critical |
-| 79 | GPU has fallen off the bus | critical |
-| 92 | High single-bit ECC error rate | warning |
-| 94 | Contained ECC error | warning |
-| 95 | Uncontained ECC error | critical |
-| 119 | GSP RPC timeout | critical |
-| 120 | GSP error | critical |
+| Xid | Name | NVIDIA action | Severity |
+| --- | --- | --- | --- |
+| 13 | Graphics Engine Exception | `RESTART_APP` | warning |
+| 31 | GPU memory page fault | `RESTART_APP` | warning |
+| 43 | GPU stopped processing | `IGNORE` | info |
+| 45 | Preemptive cleanup, due to previous errors | `WORKFLOW_XID_45` | info |
+| 48 | Double Bit ECC Error | `WORKFLOW_XID_DBE` | critical |
+| 61 | Internal micro-controller breakpoint (PMU_BREAKPOINT) | `UNEXPECTED_ERR_REPORT_ISSUE` | warning |
+| 62 | Internal micro-controller halt | `RESET_GPU` | critical |
+| 63 | GPU memory remapping event | `RESET_GPU_DEFERRED` | warning |
+| 64 | GPU memory remapping failure | `RESET_GPU` | critical |
+| 74 | NVLink error | `WORKFLOW_NVLINK_ERR` | critical |
+| 79 | GPU has fallen off the bus | `CONTACT_SUPPORT` | critical |
+| 92 | High single-bit ECC error rate | `IGNORE` | warning |
+| 94 | Contained memory error | `RESTART_APP` | warning |
+| 95 | Uncontained memory error | `RESET_GPU` | critical |
+| 119 | GSP RPC Timeout | `RESET_GPU` | critical |
+| 120 | GSP Error | `RESET_GPU` | critical |
+| 140 | ECC Unrecovered Error | `RESET_GPU` | critical |
+| 143 | GPU Initialization Error | `RESET_GPU` | critical |
+| 144 | NVLINK: SAW Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 145 | NVLINK: RLW Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 146 | NVLINK: TLW Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 147 | NVLINK: TREX Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 148 | NVLINK: NVLPW_CTRL Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 149 | NVLINK: NETIR Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 150 | NVLINK: MSE Error | `WORKFLOW_NVLINK5_ERR` | critical |
+| 154 | GPU Recovery Action Changed | `XID_154` | warning |
 
 Kernel log lines are matched on `NVRM: Xid (PCI:dddd:bb:dd): <code>, ...`,
 which covers `dmesg`, `journalctl -k` and `/var/log/kern.log` formats. The

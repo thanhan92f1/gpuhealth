@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Changed
+
+- Xid table checked against NVIDIA's current Xid catalog
+  (https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html):
+  names now follow the catalog (63/64 "GPU memory remapping event/failure",
+  94/95 "Contained/Uncontained memory error", 119 "GSP RPC Timeout"), Xid 43
+  is informational (catalog action IGNORE), Xid 61 is noted as unused on
+  current products, and every finding now carries the catalog action key
+  (for example `RESET_GPU`, `RESTART_APP`, `CONTACT_SUPPORT`).
+
+### Added
+
+- Xid 140 (ECC Unrecovered Error), 143 (GPU Initialization Error),
+  144-150 (NVLink 5 errors) and 154 (GPU Recovery Action Changed).
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
@@ -28,5 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Static musl builds for Linux amd64/arm64, Windows amd64 and macOS (offline
   analysis) with SHA256SUMS.
 
-[Unreleased]: https://github.com/thanhan92f1/gpuhealth/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/thanhan92f1/gpuhealth/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/thanhan92f1/gpuhealth/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/thanhan92f1/gpuhealth/releases/tag/v0.1.0
